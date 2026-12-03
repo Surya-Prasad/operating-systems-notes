@@ -24,4 +24,9 @@
 			- If there is a spike in user engagement, a new VM might be needed and if it decreases, it needs to be killed
 			- But ESX style would mean a new VM needs to be created every ms -> Which means you would always need to request the highest number of VMs possible
 			-
-		-
+- ## User Problems of System-Level Virtualization
+	- Overheads of spinning
+	- Keeping them on for long incurs cost
+	- Consumes a lot of hardware resources
+	- Manual installation or tuning or management of software stacks (Apps + Libs + .. ) still exist
+	-

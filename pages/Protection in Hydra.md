@@ -1,0 +1,51 @@
+## Retrospect
+	- Given we have a different perspective of OSes, how would we design them today?
+	- Virtualization is a dirty fix - an engineering fix
+	- So we look at what an OS is actually supposed to do
+		- We can make a production specific OS that is a thin kernel, which only carries out the central logic needed to regulate services
+		- Linux does mechanism and the privilege - It doesn't need to do both
+			- For example, for scheduling - Mechanism is context switching but actual algo would be policy
+			- Memory Management - Mechanism is page fault but replacement algorithms are policy decision
+		- So Mechanism alone can be implemented in the OS but policies can be built on top
+-
+- ## Hydra
+	- Research OS from CMU in late 70s
+	- Extensive OS mechanisms for Protection
+		- Page level access control is when you put resources into pages and designate pages with R or W to regulate access
+		- But this does object level access control - very fine grained access
+	- Object based OS with capabilities for access control
+	- Main Ideas
+		- Group information into distinct objects for protection -> Done by programmer
+		- All information within object has the same protection policies
+		- Almost everything in Hydra is an object -> Files, directories, procedures, processes, etc
+		- Each activation (procedure call) is an object called LNS (local name space)
+			- In Linux, every process runs in one production domain
+				- All of the processes have the same access and control is based on user programming -> Binaries can be modified to change things
+				- Every process has a UID and a GID -> UID is unique for each login, GID is for which group it belongs to -> Production domain is (UID, GID)
+			- Hydra questions this and asks why only one production domain
+				- Each procedure invocation (otherwise called activation) has a new frame created (called activation record or in this paper, LNS) and this is an object. So everytime an activation record is created, a new object is created.
+				- So there are no side-effects when new activations are created
+					- TODO lookup activation side effects
+		- A Process is thus a stack of LNSes
+	- Objects have types
+		- Predetermined
+			- `PROCEDURE`, `SEMAPHORE`, `FILE`, `DIRECTORY`
+			- Operations for predetermined are also predefined -> `P`, `V`, `Call`
+		- User-Defined
+			- User can create new types besides the predetermined ones
+		- New types can be derived from existing types
+		- Kernel provides generic operations (read, write, ...) common for all objects
+	- Access to objects is controlled by capabilities
+		- When we call an object, we usually get a pointer to the object
+		- But here, when you instantiate the object, you get the capability -> Which is the address + a few more things -> And subsequent accesses will be done using this capability
+		- Capability = <name, access-rights>
+			- Two parts to it
+				- Name -> The traditional name pointer to the object <-> Same as the address
+				- Access Rights ->
+			- Each object needs a capability to every other object it can access
+			- Capabilities can be passed on
+		- Each LNS has a list (c-list)
+		-
+		-
+	-
+	-
