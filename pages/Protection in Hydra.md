@@ -44,8 +44,78 @@
 				- Access Rights ->
 			- Each object needs a capability to every other object it can access
 			- Capabilities can be passed on
-		- Each LNS has a list (c-list)
-		-
-		-
+		- Each LNS has a list (c-list) of capabilities  indicating what it can access from the current scope
+			- Every variable that is declared in any scope is going to be a capability, instead of a standard name pointer
+			- Hardware needs to be specialized to generate the access-rights also
+			- The c-list denotes what the LNS can access at that time
+			- You do not give the actual capability, you give an index into the c-list
+		- Protection Domain
+			- All objects reachable via some capability path rooted into the LNS
+			- So it can become a tree where a c-list can branch into an LNS that has other c-lists
+				- So each node is a LNS and the pointer is the capability that points to a different LNS
+				- So n-ary tree
+				- Circular references are fine
+		- Object = Data + c-list + operations
+		- Operations: Generic (kernel) + Specific
+			- Generic Operations
+				- Getdata(path, offset, length, local address)
+					- From the object at path (rooted at c-list and down the chain), in this offset in the data part, get the data that is at the address and is of length.
+				- Putdata(path, offset, length, local address)
+					- Same, but copy over the data
+				- Load(path to capability, local LNS slot)
+					- Copies over capabilities
+					- Take the capability at path, load the capability from the c-list into the LNS-Slot (duplicating, not moving)
+				- Store(src, dest, <rights mask>)
+					- Selectively copy over capability -> Like subset
+					- I can mask write and give only read
+				- Delete
+				- Copy
+			- Note that to use copy, delete, store or load, the access-rights field has to authorize this operation!
+	- ### Capability
+		- <name/path, access-rights>
+		- Access rights = 24 bit vector
+		- Generic rights
+			- GETRTS, PUTRTS, LOADRTS, STORTS, KILLRTS, COPYRTS
+			- The respective rights have to be there in order to carry out operations
+		- Auxilary rights (type dependent)
+			- CALLRTS, SIGNALRTS, ...
+			- Controls who can call, who can signal
+	- ### Procedures and LNSes
+		- An LNS is created for each activation of a procedure
+		- Note that LNSes can changes while PROCEDUREs are usually re-entrant
+			- PROCEDURE is a static entity while an LNS or Process is a dynamic executing entity
+			- Idempotency is inbuilt here
+		- LNS defines what the process can currently access -> Capabilities passed as arguments + capabilities already owned by procedure
+	- ### Templates
+		- A placeholder for a capability and can occur wherever a capability can occur
+		- Template is a static definition for what resources are needed at runtime
+		- We use templates to define our capabilities
+		- x -> y works like
+			- The template for x provides the offset, the compiler would get the value for y based on the offset provided by the template
+		- Template = <type, reqd rights/new rights>
+			- type is an address to an object of this type
+			- The template says that the object that is created will be an object of this size and these parameters
+		- Three types of templates
+			- Objects can be created as a global variable (when your process starts -> Data segment), Dynamic runtime (On the heap, during running) or during procedures
+			- Creation Template
+				- <type, new-rights>
+				- A capability for the new object will be placed in the creator's LNS with the specified rights
+				- Since you are the one that is creating it, you can get whatever rights you want
+				- There are no restrictions
+			- Parameter Template
+				- <type, required rights>
+				- Compare whether the capability at runtime matches the type and rights. If so, then add a new capability on to the LNS
+				- So static type AND rights checking
+				- If I don't have the rights needed, the procedure will not be called
+				- You need atleast the required rights to execute the procedure
+			- Amplification Template
+				- <type, required-rights, new-rights>
+				- Takes parameter template and tells that it needs some additional rights to run
+				- What if I have a method that requires elevated rights in some parts and not so much in other parts
+				- If the type and required types match, then create a new capability with new-rights
+	- ### Protection Problems
+		- Mutual Suspicion (Trojan Horse)
+			- What if two LNSes try and do the other in?
+			-
 	-
 	-

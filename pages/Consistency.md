@@ -1,0 +1,48 @@
+## Memory Consistency
+	- It is a contract which the underlying system has to obey so that the program behaves as expected
+		- Two parties are the programmer and the underlying system where the program is going to run
+		- The contract defines how the memory system will behave when the programmer issues loads and stores to the program
+	- ![image.png](../assets/image_1797202709353_0.png)
+		- The invariant here is that X and Y can never be 1
+		- The way to prove this is to take lamport partial ordering and construct a total order. We will find that there can never be 1,1
+		- This is an example of a sequential consistency model
+-
+- ## Sequential Consistency
+	- Textbooks say that read returns the value of the latest write
+		- But the problem is the system is distributed and the write can come from anywhere
+		- How do you say what the latest write was in a distributed system?
+		- We use lamport clocks -> If we have events across the DS, any partial ordering that obeys the total order is a valid ordering
+	- Anand's definition
+		- Get a total order obeying the partial orders of the system, and any read that you do will be done by going back in time and checking what the latest write in the partial order is
+		- Remember that everyone has to agree on the partial order so you cannot have conflicting values
+-
+- ## Building a Sequentially Consistent DSM
+	- ### Write Propagation
+		- It is important that the changes that we make are propogated
+		- Find out who has copies and make sure they see the latest value
+			- Mechanisms to make sure all copies have the latest value are called coherence protocols
+			- Coherence Protocols
+				- Invalidation Based
+				- Update Based
+					- Update based is where when I am writing to one copy, I make sure I send to all copies
+				- Reads are done on both protocols
+	- ### Read/Write Atomicity
+		- Load/Stores have to atomic so that another load/store does not interfere
+		- You can shuffle a deck of cards and the order can differ, just don't tear a card
+		- Make sure operations are done in some serial order
+-
+- ### Coherence Protocols
+	- Invalidation-Based Protocols
+		- When we do a write, wipe out all other copies
+		- Anyone who needs to do a read can come to this copy and get it
+		- 3-State Protocol Example
+			- States -> Invalid, Read-Only and Read-Write
+				- Invalid ->
+			- Transactions -> Processor Read (P-Read), P-Write, Network Read (N-Read), N-Inv, N-RdEx
+			- These states are maintained in a page granularity
+				- Usually pages are 4K-8K bytes
+				- anything smaller than this would be too much overhead
+				-
+			-
+	-
+	-
